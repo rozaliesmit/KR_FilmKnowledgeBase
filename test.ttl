@@ -17,10 +17,13 @@
 :JamesCameron  a :Person .
 :DavidFincher  a :Person .
 :WesCraven a :Person.
+:BrianDePalma a :Person.
+:MelanieMarty a :Person.
 
 # Films
 :Alien a :Film ;
-    :hasTitle "Alien" ; :hasReleaseYear "1979"^^xsd:int ;
+    :hasTitle "Alien" ; 
+    :hasReleaseYear "1979"^^xsd:int ;
     :hasGenre :genre_horror ;
     :directedBy :RidleyScott ;
     :hasAgeRating :Age_16 ; :producedIn :USA ;
@@ -28,7 +31,8 @@
     :partOfFranchise :AlienSaga .
 
 :Aliens a :Film ;
-    :hasTitle "Aliens" ; :hasReleaseYear "1986"^^xsd:int ;
+    :hasTitle "Aliens" ; 
+    :hasReleaseYear "1986"^^xsd:int ;
     :hasGenre :genre_horror ;
     :directedBy :JamesCameron ;
     :hasAgeRating :Age_16 ; :producedIn :USA ;
@@ -36,7 +40,8 @@
     :partOfFranchise :AlienSaga .
 
 :Alien3 a :Film ;
-    :hasTitle "Alien 3" ; :hasReleaseYear "1992"^^xsd:int ;
+    :hasTitle "Alien 3" ; 
+    :hasReleaseYear "1992"^^xsd:int ;
     :hasGenre :genre_horror ;
     :directedBy :DavidFincher ;
     :hasAgeRating :Age_16 ; :producedIn :USA ;
@@ -44,16 +49,37 @@
     :partOfFranchise :AlienSaga .
 
 :BladeRunner a :Film ;
-    :hasTitle "Blade Runner" ; :hasReleaseYear "1982"^^xsd:int ;
+    :hasTitle "Blade Runner" ; 
+    :hasReleaseYear "1982"^^xsd:int ;
     :hasGenre :genre_scifi ;
     :directedBy :RidleyScott ;
-    :hasAgeRating :Age_16 ; :producedIn :USA .
+    :hasAgeRating :Age_16 ; 
+    :producedIn :USA .
 
 :Scream a :Film ;
-    :hasTitle "Scream" ; :hasReleaseYear "1996"^^xsd:int ;
+    :hasTitle "Scream" ; 
+    :hasReleaseYear "1996"^^xsd:int ;
     :hasGenre :genre_slasher;
     :directedBy :WesCraven ;
-    :hasAgeRating :Age_16 ; :producedIn :USA .
+    :hasAgeRating :Age_16 ; 
+    :producedIn :USA .
+
+:Carrie a :Film ;
+    :hasTitle "Carrie" ; 
+    :hasReleaseYear "1976"^^xsd:int ;
+    :hasGenre :genre_horror;
+    :directedBy :BrianDePalma;
+    :hasAgeRating :Age_16;
+    :producedIn :USA.
+
+:LisaFrankenstein a :Film;
+    :hasTitle "Lisa Frankenstein" ;
+    :hasReleaseYear "2024"^^xsd:int ; 
+    :hasGenre :genre_horror, :genre_comedy ;
+    :directedBy :MelanieMarty ;
+    :hasAgeRating :Age_16 ;
+    :producedIn :USA.
+
 
 # Genres
 :genre_scifi a :Genre .
@@ -82,5 +108,5 @@
 :Eva a :User ;
     :hasBirthYear "2005"^^xsd:int ;
     :speaksLanguage :English ;
-    :follows :David ;                                 # => likedByFollowee (CQ26)
+    :follows :David ;                            
     :liked :BladeRunner .

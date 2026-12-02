@@ -85,6 +85,7 @@
 :genre_scifi a :Genre .
 :genre_horror  a :HorrorGenre .
 :genre_slasher a :SlasherGenre .
+:genre_comedy a :ComedyGenre .
 
 # Franchise
 :AlienSaga a :Franchise ;

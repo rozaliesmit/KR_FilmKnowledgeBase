@@ -1,0 +1,195 @@
+% nemo rls knowledge base 
+
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix :    <http://example.org/filmkb#> .
+
+% use the same RDF data the OWL knowledge base uses
+@import data   :- rdf{resource="test.ttl"} .
+@import schema :- rdf{resource="filmkb.ttl"} .
+
+% define the predicates 
+film(?x)            :- triple(?x, rdf:type, :Film) .
+person(?x)          :- triple(?x, rdf:type  :Person) .
+user(?x)            :- triple(?x, rdf:type  :User)  .
+group(?x)           :- triple(?x, rdf:type  :Group) .
+review(?x)          :- triple(?x, rdf:type  :Review) .
+franchise(?x)       :- triple(?x, rdf:type  :Franchise) .
+literaryWork(?x)    :- triple(?x, rdf:type  :LiteraryWork) .
+documentary(?x)     :- triple(?x, rdf:type  :Documentary) .
+genre(?x)           :- triple(?x, rdf:type  :Genre) .
+horrorGenre(?x)     :- triple(?x, rdf:type  :HorrorGenre) .
+slasherGenre(?x)    :- triple(?x, rdf:type  :SlasherGenre) .
+comedyGenre(?x)     :- triple(?x, rdf:type  :ComedyGenre) .
+castRole(?x)        :- triple(?x, rdf:type  :CastRole) .
+leadRole(?x)        :- triple(?x, rdf:type  :LeadRole) .
+mildWarning(?x)     :- triple(?x, rdf:type  :MildWarning) .
+severeWarning(?x)   :- triple(?x, rdf:type  :SevereWarning) .
+
+hasGenre(?f, ?g)            :- triple(?f, :hasGenre, ?g) .
+directedBy(?f, ?p)          :- triple(?f, :directedBy, ?p) .
+directed(?p, ?f)            :- triple(?p, :directed, ?f) .
+writtenBy(?f, ?p)           :- triple(?f, :writtenBy, ?p) .
+directedAndWrittenBy(?f,?p) :- triple(?f, :directedAndWrittenBy, ?p) .
+isSequelOf(?a, ?b)          :- triple(?a, :isSequelOf, ?b) .
+isRemakeOf(?a, ?b)          :- triple(?a, :isRemakeOf, ?b) .
+basedOn(?f, ?w)             :- triple(?f, :basedOn, ?w) .
+producedIn(?f, ?c)          :- triple(?f, :producedIn, ?c) .
+hasAgeRating(?f, ?r)        :- triple(?f, :hasAgeRating, ?r) .
+hasContentWarning(?f, ?w)   :- triple(?f, :hasContentWarning, ?w) .
+hasOriginalLanguage(?f, ?l) :- triple(?f, :hasOriginalLanguage, ?l) .
+hasRuntime(?f, ?m)          :- triple(?f, :hasRuntime, ?m) .
+hasReleaseYear(?f, ?y)      :- triple(?f, :hasReleaseYear, ?y) .
+hasCastRole(?f, ?r)         :- triple(?f, :hasCastRole, ?r) .
+playedBy(?r, ?p)            :- triple(?r, :playedBy, ?p) .
+partOfFranchise(?f, ?fr)    :- triple(?f, :partOfFranchise, ?fr) .
+hasPart(?fr, ?f)            :- triple(?fr, :hasPart, ?f) .
+liked(?u, ?f)               :- triple(?u, :liked, ?f) .
+disliked(?u, ?f)            :- triple(?u, :disliked, ?f) .
+favourited(?u, ?f)          :- triple(?u, :favourited, ?f) .
+watched(?u, ?f)             :- triple(?u, :watched, ?f) .
+onWatchlist(?u, ?f)         :- triple(?u, :onWatchlist, ?f) .
+wroteReview(?u, ?r)         :- triple(?u, :wroteReview, ?r) .
+reviewOf(?r, ?f)            :- triple(?r, :reviewOf, ?f) .
+follows(?u, ?v)             :- triple(?u, :follows, ?v) .
+speaksLanguage(?u, ?l)      :- triple(?u, :speaksLanguage, ?l) .
+dislikesGenre(?u, ?g)       :- triple(?u, :dislikesGenre, ?g) .
+hasMember(?g, ?u)           :- triple(?g, :hasMember, ?u) .
+memberOf(?u, ?g)            :- triple(?u, :memberOf, ?g) .
+
+% subClassOf
+horrorGenre(?g) :- slasherGenre(?g) .
+genre(?g)       :- horrorGenre(?g)  .
+genre(?g)       :- comedyGenre(?g)  .
+film(?f)        :- documentary(?f)  .
+castRole(?r)    :- leadRole(?r)     .
+
+% domain
+film(?f)        :- hasGenre(?f, ?g) .
+genre(?g)       :- hasGenre(?f, ?g) .
+film(?f)        :- directedBy(?f, ?p) .
+person(?p)      :- directedBy(?f, ?p) .
+film(?f)        :- partOfFranchise(?f, ?fr) .
+franchise(?fr)  :- partOfFranchise(?f, ?fr) .
+film(?f)        :- onWatchlist(?u, ?f)  .
+user(?f)        :- onWatchlist(?u, ?f)  .
+review(?r)      :- reviewOf(?u, ?f) .
+film(?f)        :- reviewOf(?r, ?f) .
+user(?u)        :- follows(?u, ?v)  .
+user(?v)        :- follows(?u, ?v)  .
+
+% inverse properties
+directed(?p, ?f)            :- directedBy(?f, ?p) .
+directedBy(?f, ?p)          :- directed(?p, ?f) .
+hasPart(?fr, ?f)            :- partOfFranchise(?f, ?fr) .
+partOfFranchise(?f, ?fr)    :- hasPart(?fr, ?f) .
+memberOf(?u, ?g)            :- hasMember(?g, ?u) .
+hasMember(?g, ?u)           :- memberOf(?u, ?g) .
+
+% subPropertyOf
+liked(?u, ?f)       :- favourited(?u, ?f) .
+watched(?u, ?f)     :- liked(?u, ?f) .
+watched(?u, ?f)     :- disliked(?u, ?f) .
+comesAfter(?a, ?b)  :- isSequelOf(?a,?b) .
+directedBy(?f, ?p)  :- directedAndWrittenBy(?f, ?p) .
+writtenBy(?f, ?p)   :- directedAndWrittenBy(?f, ?p) .
+
+% transitive 
+comesAfter(?a, ?c) :- comesAfter(?a, ?b), comesAfter(?b, ?c) .
+
+%property chain
+watched(?u, ?f)         :- wroteReview(?u, ?r), reviewOf(?r, ?f)    .
+actedIn(?p, ?f)         :- hasCastRole(?f, ?r), playedBy(?r, ?p)    .
+mightLike(?u, ?g)       :- liked(?u, ?f), directedBy(?f, ?d), directed(?d, ?g)  .
+likedByFollowee(?u, ?f) :- follows(?u, ?v), liked(?v, ?f) .
+
+% classes
+horrorFilm(?f)      :- film(?f), hasGenre(?f, ?g), horrorGenre(?g) .
+comedyFilm(?f)      :- film(?f), hasGenre(?f, ?g), comedyGenre(?g) .
+horrorComedy(?f)    :- horrorFilm(?f), comedyFilm(?f) .
+sequel(?f)          :- film(?f), isSequelOf(?f, ?g), film(?g) .
+remake(?f)          :- film(?f), isRemakeOf(?f, ?g), film(?g) .
+adaptation(?f)      :- film(?f), basedOn(?f, ?w), literaryWork(?w) .
+director(?p)        :- person(?p), directed(?p, ?f), film(?f) .
+actor(?p)           :- person(?p), actedIn(?p, ?f), film(?f) .
+actorDirector(?p)   :- actor(?p), director(?p) .
+
+% AuteurFilm
+auteurFilm(?f)  :- film(?f), directedAndWrittenBy(?f, ?p)    .
+auteurFilm(?f)  :- film(?f), directedBy(?f, ?p), writtenBy(?f, ?p)  .
+
+% owl:oneOf (nominals)
+lowAgeRating(:Age_AL)   .
+lowAgeRating(:Age_6)    .
+lowAgeRating(:Age_9)    .
+lowAgeRating(:Age_12)   .
+suitableFor12 :- film(?f), hasAgeRating(?f, ?r), lowAgeRating(?r) .
+
+europeanCountry(:France) .
+europeanCountry(:Germany) .
+europeanCountry(:Italy) .
+europeanCountry(:Netherlands) .
+europeanFilm(?f) :- film(?f), producedIn(?f, ?c), europeanCountry(?c) .
+
+% datatype restriction
+shortFilm(?f) :- film(?f), hasRuntime(?f, ?m), ?m < 40 .
+
+% cardinality
+horrorFan(?u)   :-  user(?u), 
+                    liked(?u, ?a), liked(?u, ?b), liked(?u, ?c), 
+                    horrorFilm(?a), horrorFilm(?b), horrorFilm(?c), 
+                    ?a != ?b, ?a != ?c, ?b != ?c .
+
+ensembleFilm(?f)    :-  film(?f), 
+                        hasCastRole(?f, ?r1), hasCastRole(?f, ?r2), hasCastRole(?f, ?r3), hasCastRole(?f, ?r4), hasCastRole(?f, ?r5),
+                        leadRole(?r1), leadRole(?r2), leadRole(?r3), leadRole(?r4), leadRole(?r5),
+                        ?r1 != ?r2, ?r1 != ?r3, ?r2 != ?r3, ?r1 != ?r4, ?r2 != ?r4, ?r3 != ?r4, ?r1 != ?r5, ?r2 != ?r5, ?r3 != ?r5, ?r4 != ?r5 .
+
+% negation
+fictionFilm(?f)         :- film(?f), ~documentary(?f) .
+hasSomeWarning(?f)      :- film(?f), hasContentWarning(?f, ?w) .
+warningFreeFilm(?f)     :- film(?f), ~hasSomeWarning(?f).
+hasNonMildWarning(?f)   :- hasContentWarning(?f, ?w), ~mildWarning(?w) .
+familyFriendlyFilm(?f)  :- film(?f), ~hasNonMildWarning(?f) .
+atLeast3Films(?fr)      :- hasPart(?fr, ?a), hasPart(?fr, ?b), hasPart(?fr, ?c), film(?a), film(?b), film(?c), ?a != ?b, ?a != ?c, ?b != ?c .
+atLeast4Films(?fr)      :- hasPart(?fr, ?a), hasPart(?fr, ?b), hasPart(?fr, ?c), hasPart(?fr, ?d), film(?a), film(?b), film(?c), film(?d), ?a != ?b, ?a != ?c, ?a != ?d, ?b != ?c, ?b != ?d, ?c != ?d .
+trilogy(?fr)            :- franchise(?fr), atLeast3Films(?fr), ~atLeast4Films(?fr) .
+
+% recommendations
+speaksFilmLanguage(?u, ?f)  :- speaksLanguage(?u, ?l), hasOriginalLanguage(?f, ?l) .
+languageBlocked(?u, ?f)     :- user(?u), hasOriginalLanguage(?f, ?l), ~speaksFilmLanguage(?u, ?f) .
+dislikedGenreFilm(?u, ?f)   :- dislikesGenre(?u, ?g), hasGenre(?f, ?g) .
+
+candidate(?u, ?f) :- mightLike(?u, ?f) .
+candidate(?u, ?f) :- likedByFollowee(?u, ?f) .
+candidate(?u, ?f) :- onWatchlist(?u, ?f) .
+
+% recommend
+recommend(?u, ?f) :- candidate(?u, ?f), ~watched(?u, ?f), ~languageBlocked(?u, ?f), ~dislikedGenreFilm(?u, ?f) .
+
+% movie night
+memberObjects(?g, ?u)   :- hasMember(?g, ?u), film(?f), watched(?u, ?f) .
+memberObjects(?g, ?f)   :- hasMember(?g, ?u), film(?f), dislikedGenreFilm(?u, ?f) .
+memberObjects(?g, ?f)   :- hasMember(?g, ?u), film(?f), languageBlocked(?u, ?f) .
+groupPick(?g, ?f)       :- group(?g), film(?f), ~memberObjects(?g, ?f) .
+
+% irreflexivity
+violation_filmIsLiteraryWork(?f)    :- film(?f), literaryWork(?f) .
+violation_mildAndSevere(?w)         :- mildWarning(?w), severeWarning(?w) .
+violation_likedAndDisliked(?u, ?f)  :- liked(?u, ?f), disliked(?u, ?f) .
+violation_twoReleaseYears(?f)       :- hasReleaseYear(?f, ?a), hasReleaseYear(?f, ?b), ?a != ?b .
+violation_followsSelf(?u)           :- follows(?u, ?u) .
+violation_sequelCycle(?f)           :- comesAfter(?f, ?f) .
+
+% output
+@output horrorFilm .
+@output horrorFan .
+@output trilogy .
+@output comesAfter .
+@output fictionFilm .
+@output warningFreeFilm .
+@output recommend .
+@output groupPick .
+@output violation_sequelCycle .
+
+

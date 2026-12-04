@@ -90,7 +90,7 @@
 # Franchise
 :AlienSaga a :Franchise ;
     :hasPart :Alien , :Aliens , :Alien3 ;
-    # closure: exactly these three films => Trilogy (CQ15)
+    # closure: exactly these three films -- Trilogy (CQ15)
     a [ a owl:Restriction ; owl:onProperty :hasPart ;
         owl:maxQualifiedCardinality "3"^^xsd:nonNegativeInteger ; owl:onClass :Film ] .
 

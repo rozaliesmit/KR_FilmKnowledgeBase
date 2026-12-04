@@ -8,23 +8,26 @@
 @import data   :- rdf{resource="test.ttl"} .
 @import schema :- rdf{resource="filmkb.ttl"} .
 
+triple(?s, ?p, ?o) :- data(?s, ?p, ?o) .
+triple(?s, ?p, ?o) :- schema(?s, ?p, ?o) .
+
 % define the predicates 
-film(?x)            :- triple(?x, rdf:type, :Film) .
-person(?x)          :- triple(?x, rdf:type  :Person) .
-user(?x)            :- triple(?x, rdf:type  :User)  .
-group(?x)           :- triple(?x, rdf:type  :Group) .
-review(?x)          :- triple(?x, rdf:type  :Review) .
-franchise(?x)       :- triple(?x, rdf:type  :Franchise) .
-literaryWork(?x)    :- triple(?x, rdf:type  :LiteraryWork) .
-documentary(?x)     :- triple(?x, rdf:type  :Documentary) .
-genre(?x)           :- triple(?x, rdf:type  :Genre) .
-horrorGenre(?x)     :- triple(?x, rdf:type  :HorrorGenre) .
-slasherGenre(?x)    :- triple(?x, rdf:type  :SlasherGenre) .
-comedyGenre(?x)     :- triple(?x, rdf:type  :ComedyGenre) .
-castRole(?x)        :- triple(?x, rdf:type  :CastRole) .
-leadRole(?x)        :- triple(?x, rdf:type  :LeadRole) .
-mildWarning(?x)     :- triple(?x, rdf:type  :MildWarning) .
-severeWarning(?x)   :- triple(?x, rdf:type  :SevereWarning) .
+film(?x)            :- triple(?x, rdf:type,  :Film) .
+person(?x)          :- triple(?x, rdf:type,  :Person) .
+user(?x)            :- triple(?x, rdf:type,  :User)  .
+group(?x)           :- triple(?x, rdf:type,  :Group) .
+review(?x)          :- triple(?x, rdf:type,  :Review) .
+franchise(?x)       :- triple(?x, rdf:type,  :Franchise) .
+literaryWork(?x)    :- triple(?x, rdf:type,  :LiteraryWork) .
+documentary(?x)     :- triple(?x, rdf:type,  :Documentary) .
+genre(?x)           :- triple(?x, rdf:type,  :Genre) .
+horrorGenre(?x)     :- triple(?x, rdf:type,  :HorrorGenre) .
+slasherGenre(?x)    :- triple(?x, rdf:type,  :SlasherGenre) .
+comedyGenre(?x)     :- triple(?x, rdf:type,  :ComedyGenre) .
+castRole(?x)        :- triple(?x, rdf:type,  :CastRole) .
+leadRole(?x)        :- triple(?x, rdf:type,  :LeadRole) .
+mildWarning(?x)     :- triple(?x, rdf:type,  :MildWarning) .
+severeWarning(?x)   :- triple(?x, rdf:type,  :SevereWarning) .
 
 hasGenre(?f, ?g)            :- triple(?f, :hasGenre, ?g) .
 directedBy(?f, ?p)          :- triple(?f, :directedBy, ?p) .
@@ -72,8 +75,8 @@ person(?p)      :- directedBy(?f, ?p) .
 film(?f)        :- partOfFranchise(?f, ?fr) .
 franchise(?fr)  :- partOfFranchise(?f, ?fr) .
 film(?f)        :- onWatchlist(?u, ?f)  .
-user(?f)        :- onWatchlist(?u, ?f)  .
-review(?r)      :- reviewOf(?u, ?f) .
+user(?u)        :- onWatchlist(?u, ?f)  .
+review(?r)      :- reviewOf(?r, ?f) .
 film(?f)        :- reviewOf(?r, ?f) .
 user(?u)        :- follows(?u, ?v)  .
 user(?v)        :- follows(?u, ?v)  .
@@ -123,7 +126,7 @@ lowAgeRating(:Age_AL)   .
 lowAgeRating(:Age_6)    .
 lowAgeRating(:Age_9)    .
 lowAgeRating(:Age_12)   .
-suitableFor12 :- film(?f), hasAgeRating(?f, ?r), lowAgeRating(?r) .
+suitableFor12(?f) :- film(?f), hasAgeRating(?f, ?r), lowAgeRating(?r) .
 
 europeanCountry(:France) .
 europeanCountry(:Germany) .
@@ -168,12 +171,12 @@ candidate(?u, ?f) :- onWatchlist(?u, ?f) .
 recommend(?u, ?f) :- candidate(?u, ?f), ~watched(?u, ?f), ~languageBlocked(?u, ?f), ~dislikedGenreFilm(?u, ?f) .
 
 % movie night
-memberObjects(?g, ?u)   :- hasMember(?g, ?u), film(?f), watched(?u, ?f) .
+memberObjects(?g, ?f)   :- hasMember(?g, ?u), film(?f), watched(?u, ?f) .
 memberObjects(?g, ?f)   :- hasMember(?g, ?u), film(?f), dislikedGenreFilm(?u, ?f) .
 memberObjects(?g, ?f)   :- hasMember(?g, ?u), film(?f), languageBlocked(?u, ?f) .
 groupPick(?g, ?f)       :- group(?g), film(?f), ~memberObjects(?g, ?f) .
 
-% irreflexivity
+% violation predicates
 violation_filmIsLiteraryWork(?f)    :- film(?f), literaryWork(?f) .
 violation_mildAndSevere(?w)         :- mildWarning(?w), severeWarning(?w) .
 violation_likedAndDisliked(?u, ?f)  :- liked(?u, ?f), disliked(?u, ?f) .

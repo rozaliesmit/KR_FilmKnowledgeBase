@@ -195,4 +195,14 @@ violation_sequelCycle(?f)           :- comesAfter(?f, ?f) .
 @output groupPick .
 @output violation_sequelCycle .
 
+% export 
+@export horrorFilm :- csv{} .
+@export horrorFan :- csv{} .
+@export trilogy :- csv{} .
+@export comesAfter :- csv{} .
+@export fictionFilm :- csv{} .
+@export warningFreeFilm :- csv{} .
+@export recommend :- csv{} .
+@export groupPick :- csv{} .
+@export violation_sequelCycle :- csv{} .
 

@@ -13,79 +13,340 @@
 :Alice a :Person.
 :Bob a :Person.
 :Charlie a :Person.
+
+#directors
 :RidleyScott a :Person.
 :JamesCameron  a :Person .
 :DavidFincher  a :Person .
 :WesCraven a :Person.
 :BrianDePalma a :Person.
 :MelanieMarty a :Person.
+:JohnCarpenter    a :Person .
+:DarioArgento     a :Person .
+:LucaGuadagnino   a :Person .
+:AlfredHitchcock  a :Person .
+:JordanPeele      a :Person .
+:JeanPierreJeunet a :Person .
+:ChrisMarker      a :Person .
+:HenrySelick      a :Person .
+:GilKenan         a :Person .
+
+# screenwriters
+:DanOBannon       a :Person .
+:KevinWilliamson  a :Person .
+:DiabloCody       a :Person .
+
+# actors
+:SigourneyWeaver  a :Person .
+:TomSkerritt      a :Person .
+:NeveCampbell     a :Person .
+:CourteneyCox     a :Person .
+:DavidArquette    a :Person .
+:SkeetUlrich      a :Person .
+:MatthewLillard   a :Person .
 
 # Films
 :Alien a :Film ;
-    :hasTitle "Alien" ; 
+    :hasTitle "Alien" ;
     :hasReleaseYear "1979"^^xsd:int ;
-    :hasGenre :genre_horror ;
+    :hasRuntime "117"^^xsd:int ;
+    :hasGenre :genre_horror , :genre_scifi ;
     :directedBy :RidleyScott ;
-    :hasAgeRating :Age_16 ; :producedIn :USA ;
+    :writtenBy :DanOBannon ;                     
+    :hasAgeRating :Age_16 ;
+    :producedIn :USA ;
     :hasOriginalLanguage :English ;
+    :hasContentWarning :warning_gore , :warning_violence ;
+    :hasCastRole :role_alien_ripley , :role_alien_dallas ;
     :partOfFranchise :AlienSaga .
 
 :Aliens a :Film ;
-    :hasTitle "Aliens" ; 
+    :hasTitle "Aliens" ;
     :hasReleaseYear "1986"^^xsd:int ;
     :hasGenre :genre_horror ;
     :directedBy :JamesCameron ;
-    :hasAgeRating :Age_16 ; :producedIn :USA ;
+    :hasAgeRating :Age_16 ;
+    :producedIn :USA ;
+    :hasCastRole :role_aliens_ripley ;
     :isSequelOf :Alien ;
     :partOfFranchise :AlienSaga .
 
 :Alien3 a :Film ;
-    :hasTitle "Alien 3" ; 
+    :hasTitle "Alien 3" ;
     :hasReleaseYear "1992"^^xsd:int ;
     :hasGenre :genre_horror ;
     :directedBy :DavidFincher ;
-    :hasAgeRating :Age_16 ; :producedIn :USA ;
+    :hasAgeRating :Age_16 ;
+    :producedIn :USA ;
     :isSequelOf :Aliens ;
     :partOfFranchise :AlienSaga .
 
+:AlienSaga a :Franchise ;
+    :hasPart :Alien , :Aliens , :Alien3 ;
+    # closure axiom
+    a [ a owl:Restriction ; owl:onProperty :hasPart ;
+        owl:maxQualifiedCardinality "3"^^xsd:nonNegativeInteger ; owl:onClass :Film ] .
+
+# Cast roles 
+:role_alien_ripley  a :LeadRole ; :playedBy :SigourneyWeaver .
+:role_alien_dallas  a :CastRole ; :playedBy :TomSkerritt .
+:role_aliens_ripley a :LeadRole ; :playedBy :SigourneyWeaver .
+
+# ridley scott
+:TheDuellists a :Film ;
+    :hasTitle "The Duellists" ;
+    #debut
+    :hasReleaseYear "1977"^^xsd:int ;               
+    :hasGenre :genre_drama ;
+    :directedBy :RidleyScott ;
+    :hasAgeRating :Age_12 ;
+    :producedIn :UK ;
+    :hasOriginalLanguage :English .
+
 :BladeRunner a :Film ;
-    :hasTitle "Blade Runner" ; 
+    :hasTitle "Blade Runner" ;
     :hasReleaseYear "1982"^^xsd:int ;
     :hasGenre :genre_scifi ;
     :directedBy :RidleyScott ;
-    :hasAgeRating :Age_16 ; 
-    :producedIn :USA .
-
-:Scream a :Film ;
-    :hasTitle "Scream" ; 
-    :hasReleaseYear "1996"^^xsd:int ;
-    :hasGenre :genre_slasher;
-    :directedBy :WesCraven ;
-    :hasAgeRating :Age_16 ; 
-    :producedIn :USA .
-
-:Carrie a :Film ;
-    :hasTitle "Carrie" ; 
-    :hasReleaseYear "1976"^^xsd:int ;
-    :hasGenre :genre_horror;
-    :directedBy :BrianDePalma;
-    :hasAgeRating :Age_16;
-    :producedIn :USA.
-
-:LisaFrankenstein a :Film;
-    :hasTitle "Lisa Frankenstein" ;
-    :hasReleaseYear "2024"^^xsd:int ; 
-    :hasGenre :genre_horror, :genre_comedy ;
-    :directedBy :MelanieMarty ;
     :hasAgeRating :Age_16 ;
-    :producedIn :USA.
+    :producedIn :USA .                              
 
+# no trilogy
+:Scream a :Film ;
+    :hasTitle "Scream" ;
+    :hasReleaseYear "1996"^^xsd:int ;
+    :hasGenre :genre_slasher ;                    
+    :directedBy :WesCraven ;
+    :writtenBy :KevinWilliamson ;
+    :hasAgeRating :Age_16 ;
+    :producedIn :USA ;
+    :hasOriginalLanguage :English ;
+    :hasContentWarning :warning_violence , :warning_language ;
+    :hasCastRole :role_scream_sidney , :role_scream_gale , :role_scream_dewey ,
+                 :role_scream_billy , :role_scream_stu , :role_scream_fred ;
+    :partOfFranchise :ScreamFranchise .
+
+:Scream2 a :Film ;
+    :hasTitle "Scream 2" ;
+    :hasReleaseYear "1997"^^xsd:int ;
+    :hasGenre :genre_slasher ;
+    :directedBy :WesCraven ;
+    :hasAgeRating :Age_16 ;
+    :producedIn :USA ;
+    :hasOriginalLanguage :English ;
+    :hasCastRole :role_scream2_sidney , :role_scream2_gale ;
+    :isSequelOf :Scream ;
+    :partOfFranchise :ScreamFranchise .
+
+:Scream3 a :Film ;
+    :hasTitle "Scream 3" ;
+    :hasReleaseYear "2000"^^xsd:int ;
+    :hasGenre :genre_slasher ;
+    :directedBy :WesCraven ;
+    :hasAgeRating :Age_16 ;
+    :producedIn :USA ;
+    :hasOriginalLanguage :English ;
+    :hasCastRole :role_scream3_sidney ;
+    :isSequelOf :Scream2 ;
+    :partOfFranchise :ScreamFranchise .
+
+:Scream4 a :Film ;
+    :hasTitle "Scream 4" ;
+    :hasReleaseYear "2011"^^xsd:int ;
+    :hasGenre :genre_slasher ;
+    :directedBy :WesCraven ;
+    :hasAgeRating :Age_16 ;
+    :producedIn :USA ;
+    :hasOriginalLanguage :English ;
+    :hasCastRole :role_scream4_sidney ;
+    :isSequelOf :Scream3 ;
+    :partOfFranchise :ScreamFranchise .
+
+:ScreamFranchise a :Franchise ;
+    :hasPart :Scream , :Scream2 , :Scream3 , :Scream4 .
+
+# ensemble film
+:role_scream_sidney a :LeadRole ; :playedBy :NeveCampbell .
+:role_scream_gale   a :LeadRole ; :playedBy :CourteneyCox .
+:role_scream_dewey  a :LeadRole ; :playedBy :DavidArquette .
+:role_scream_billy  a :LeadRole ; :playedBy :SkeetUlrich .
+:role_scream_stu    a :LeadRole ; :playedBy :MatthewLillard .
+# Actor and Director 
+:role_scream_fred   a :CastRole ; :playedBy :WesCraven .
+:role_scream2_sidney a :LeadRole ; :playedBy :NeveCampbell .
+:role_scream2_gale   a :LeadRole ; :playedBy :CourteneyCox .
+:role_scream3_sidney a :LeadRole ; :playedBy :NeveCampbell .
+:role_scream4_sidney a :LeadRole ; :playedBy :NeveCampbell .
+
+# adaptation
+:Carrie a :Film ;
+    :hasTitle "Carrie" ;
+    :hasReleaseYear "1976"^^xsd:int ;
+    :hasGenre :genre_horror ;
+    :directedBy :BrianDePalma ;
+    :basedOn :CarrieNovel ;                         
+    :hasAgeRating :Age_16 ;
+    :producedIn :USA .
+
+# horror comedy
+:LisaFrankenstein a :Film ;
+    :hasTitle "Lisa Frankenstein" ;
+    :hasReleaseYear "2024"^^xsd:int ;
+    :hasGenre :genre_horror , :genre_comedy ;       
+    :directedBy :MelanieMarty ;
+    :writtenBy :DiabloCody ;
+    :hasAgeRating :Age_16 ;
+    :producedIn :USA .
+
+# warning
+:Halloween a :Film ;
+    :hasTitle "Halloween" ;
+    :hasReleaseYear "1978"^^xsd:int ;
+    :hasGenre :genre_slasher ;
+    :directedBy :JohnCarpenter ;
+    :hasAgeRating :Age_16 ;
+    :producedIn :USA ;
+    :hasOriginalLanguage :English ;
+    :hasContentWarning :warning_violence .          
+
+# remake
+:Suspiria1977 a :Film ;
+    :hasTitle "Suspiria" ;
+    :hasReleaseYear "1977"^^xsd:int ;
+    :hasGenre :genre_horror ;
+    :directedBy :DarioArgento ;
+    :hasAgeRating :Age_16 ;
+    :producedIn :Italy ;
+    :hasOriginalLanguage :Italian ;                 
+    :hasContentWarning :warning_gore .
+
+:Suspiria2018 a :Film ;
+    :hasTitle "Suspiria" ;
+    :hasReleaseYear "2018"^^xsd:int ;
+    :hasGenre :genre_horror ;
+    :directedBy :LucaGuadagnino ;
+    :hasAgeRating :Age_16 ;
+    :producedIn :Italy , :USA ;
+    :hasOriginalLanguage :English ;
+    :isRemakeOf :Suspiria1977 .
+
+# Adaptation of an unnamed book
+:Psycho a :Film ;
+    :hasTitle "Psycho" ;
+    :hasReleaseYear "1960"^^xsd:int ;
+    :hasGenre :genre_horror ;
+    :directedBy :AlfredHitchcock ;
+    :hasAgeRating :Age_16 ;
+    :producedIn :USA ;
+    :hasOriginalLanguage :English ;
+    a [ a owl:Restriction ; owl:onProperty :basedOn ; owl:someValuesFrom :LiteraryWork ] .
+
+# debut and writen and directed by same person
+:GetOut a :Film ;
+    :hasTitle "Get Out" ;
+    :hasReleaseYear "2017"^^xsd:int ;
+    :hasGenre :genre_horror ;
+    :directedBy :JordanPeele ;
+    :writtenBy :JordanPeele ;                      
+    :hasAgeRating :Age_16 ;
+    :producedIn :USA ;
+    :hasOriginalLanguage :English .
+
+:Us a :Film ;
+    :hasTitle "Us" ;
+    :hasReleaseYear "2019"^^xsd:int ;
+    :hasGenre :genre_horror ;
+    :directedAndWrittenBy :JordanPeele ;           
+    :hasAgeRating :Age_16 ;
+    :producedIn :USA ;
+    :hasOriginalLanguage :English .
+
+# family friendly free films
+:Amelie a :Film ;
+    :hasTitle "Amélie" ;
+    :hasReleaseYear "2001"^^xsd:int ;
+    :hasRuntime "122"^^xsd:int ;
+    :hasGenre :genre_comedy ;
+    :directedBy :JeanPierreJeunet ;
+    :hasAgeRating :Age_12 ;
+    :producedIn :France ;
+    :hasOriginalLanguage :French ;
+    a [ a owl:Restriction ; owl:onProperty :hasContentWarning ;
+        owl:maxCardinality "0"^^xsd:nonNegativeInteger ] .
+
+# short film
+:LaJetee a :Film ;
+    :hasTitle "La Jetée" ;
+    :hasReleaseYear "1962"^^xsd:int ;
+    :hasRuntime "28"^^xsd:int ;                     
+    :hasGenre :genre_scifi ;
+    :directedBy :ChrisMarker ;
+    :hasAgeRating :Age_6 ;
+    :producedIn :France ;
+    :hasOriginalLanguage :French .
+
+:Coraline a :Film ;
+    :hasTitle "Coraline" ;
+    :hasReleaseYear "2009"^^xsd:int ;
+    :hasRuntime "100"^^xsd:int ;
+    :hasGenre :genre_animation , :genre_fantasy ;
+    :directedBy :HenrySelick ;
+    :writtenBy :HenrySelick ;
+    :basedOn :CoralineNovel ;
+    :hasAgeRating :Age_9 ;
+    :producedIn :USA ;
+    :hasOriginalLanguage :English ;
+    :hasContentWarning :warning_fear ;
+    a [ a owl:Restriction ; owl:onProperty :hasContentWarning ;
+        owl:allValuesFrom [ a owl:Class ; owl:oneOf ( :warning_fear ) ] ] .
+
+:MonsterHouse a :Film ;
+    :hasTitle "Monster House" ;
+    :hasReleaseYear "2006"^^xsd:int ;
+    :hasGenre :genre_animation , :genre_comedy , :genre_horror ;
+    :directedBy :GilKenan ;
+    :hasAgeRating :Age_9 ;
+    :producedIn :USA ;
+    :hasOriginalLanguage :English ;
+    :hasContentWarning :warning_fear .
+
+# distinctness
+[] a owl:AllDifferent ;
+    owl:distinctMembers ( :Alien :Aliens :Alien3 :TheDuellists :BladeRunner
+        :Scream :Scream2 :Scream3 :Scream4 :Carrie :LisaFrankenstein :Halloween
+        :Suspiria1977 :Suspiria2018 :Psycho :GetOut :Us :Amelie :LaJetee
+        :Coraline :MonsterHouse ) .
+
+[] a owl:AllDifferent ;
+    owl:distinctMembers ( :role_alien_ripley :role_alien_dallas :role_aliens_ripley
+        :role_scream_sidney :role_scream_gale :role_scream_dewey :role_scream_billy
+        :role_scream_stu :role_scream_fred :role_scream2_sidney :role_scream2_gale
+        :role_scream3_sidney :role_scream4_sidney ) .
+
+[] a owl:AllDifferent ;
+    owl:distinctMembers ( :David :Eva :Tom :Noor :Mila ) .
+
+# add country
+:UK a :Country  .
 
 # Genres
 :genre_scifi a :Genre .
 :genre_horror  a :HorrorGenre .
 :genre_slasher a :SlasherGenre .
 :genre_comedy a :ComedyGenre .
+:genre_drama     a :Genre .
+:genre_animation a :Genre .
+:genre_fantasy   a :Genre .
+
+# content warning
+:warning_fear     a :MildWarning .
+:warning_language a :MildWarning .
+:warning_violence a :SevereWarning .
+:warning_gore     a :SevereWarning .
+
+# literary works
+:CarrieNovel   a :LiteraryWork .
+:CoralineNovel a :LiteraryWork .
 
 # Franchise
 :AlienSaga a :Franchise ;
@@ -94,20 +355,50 @@
     a [ a owl:Restriction ; owl:onProperty :hasPart ;
         owl:maxQualifiedCardinality "3"^^xsd:nonNegativeInteger ; owl:onClass :Film ] .
 
-# USers
+# horror fan, started Alien and Scream franchises
 :David a :User ;
     :hasBirthYear "2000"^^xsd:int ;
     :speaksLanguage :English , :Dutch ;
-    :favourited :Aliens ;                     
-    :liked :Scream , :Alien ;                
-    :wroteReview :review1 ;                        
-    :onWatchlist :GhostPicnic .
+    :favourited :Aliens ;
+    :liked :Scream , :Alien ;
+    :wroteReview :review1 ;
+    :onWatchlist :Suspiria1977 .                     
 
-# Reviews
 :review1 a :Review ; :reviewOf :Aliens .
 
+# follows David, watched Halloween only through a review 
 :Eva a :User ;
     :hasBirthYear "2005"^^xsd:int ;
     :speaksLanguage :English ;
-    :follows :David ;                            
-    :liked :BladeRunner .
+    :follows :David ;
+    :liked :BladeRunner ;
+    :wroteReview :review2 .
+
+:review2 a :Review ; :reviewOf :Halloween .
+
+# watched all three Alien films (CQ20), liked only two horror films 
+:Tom a :User ;
+    :hasBirthYear "1990"^^xsd:int ;
+    :speaksLanguage :English ;
+    :liked :Alien , :Aliens ;
+    :disliked :Alien3 .
+
+# dislikes slashers 
+:Noor a :User ;
+    :hasBirthYear "1998"^^xsd:int ;
+    :speaksLanguage :Dutch , :English ;
+    :favourited :Amelie ;
+    :liked :GetOut ;
+    :dislikesGenre :genre_slasher ;
+    :follows :Eva .
+
+# 11 years old in 2026, youngest group member, watchlist 
+:Mila a :User ;
+    :hasBirthYear "2015"^^xsd:int ;
+    :speaksLanguage :Dutch , :English ;
+    :follows :Noor ;
+    :onWatchlist :Coraline , :Halloween .
+
+# Group movie night: expected picks are Coraline and Monster House
+:FilmNight a :Group ;
+    :hasMember :Mila , :Noor , :Eva .

@@ -184,18 +184,7 @@ violation_twoReleaseYears(?f)       :- hasReleaseYear(?f, ?a), hasReleaseYear(?f
 violation_followsSelf(?u)           :- follows(?u, ?u) .
 violation_sequelCycle(?f)           :- comesAfter(?f, ?f) .
 
-% output
-@output horrorFilm .
-@output horrorFan .
-@output trilogy .
-@output comesAfter .
-@output fictionFilm .
-@output warningFreeFilm .
-@output recommend .
-@output groupPick .
-@output violation_sequelCycle .
-
-% export 
+% export (run ./nmo datalogkb.rls -D results)
 @export horrorFilm :- csv{} .
 @export horrorFan :- csv{} .
 @export trilogy :- csv{} .
@@ -205,4 +194,5 @@ violation_sequelCycle(?f)           :- comesAfter(?f, ?f) .
 @export recommend :- csv{} .
 @export groupPick :- csv{} .
 @export violation_sequelCycle :- csv{} .
+@export horrorComedy :- csv{} .
 

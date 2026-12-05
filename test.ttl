@@ -9,11 +9,6 @@
 <http://example.org/filmkb/example> a owl:Ontology ;
     owl:imports <http://example.org/filmkb> .
 
-# People
-:Alice a :Person.
-:Bob a :Person.
-:Charlie a :Person.
-
 #directors
 :RidleyScott a :Person.
 :JamesCameron  a :Person .
@@ -309,6 +304,21 @@
     :producedIn :USA ;
     :hasOriginalLanguage :English ;
     :hasContentWarning :warning_fear .
+
+# error test cases 
+# comment out for testing other films
+
+# # sequel released before its predecessor (1970 < 1979).
+# :WrongYearSequel a :Film ;
+#     :hasTitle "Wrong Year Sequel" ;
+#     :hasReleaseYear "1970"^^xsd:int ;
+#     :isSequelOf :Alien .
+
+# # a film that is its own sequel.
+# :LoopFilm a :Film ;
+#     :hasTitle "Loop Film" ;
+#     :hasReleaseYear "2001"^^xsd:int ;
+#     :isSequelOf :LoopFilm .
 
 # distinctness
 [] a owl:AllDifferent ;

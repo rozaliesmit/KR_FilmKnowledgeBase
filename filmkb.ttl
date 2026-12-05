@@ -249,6 +249,9 @@
                 owl:onClass :HorrorFilm])];
     rdfs:comment "User that liked 3+ horror films".
 
+#disjointness
+[] a owl:AllDisjointClasses ;
+    owl:members ( :Person :Film :User ) .
 # Properties
 
 ## Main movie properties
@@ -300,7 +303,7 @@
     rdfs:range :Country ;
     rdfs:comment "country where the film was produced".
 
-:hasAgeRating a owl:ObjectProperty ;
+:hasAgeRating a owl:ObjectProperty, owl:FunctionalProperty ;
     rdfs:domain :Film ;
     rdfs:range :AgeRating ;
     rdfs:comment "Recommended age rating of a film".

@@ -176,6 +176,22 @@ memberObjects(?g, ?f)   :- hasMember(?g, ?u), film(?f), dislikedGenreFilm(?u, ?f
 memberObjects(?g, ?f)   :- hasMember(?g, ?u), film(?f), languageBlocked(?u, ?f) .
 groupPick(?g, ?f)       :- group(?g), film(?f), ~memberObjects(?g, ?f) .
 
+currentYear(2026) .
+ratingAge(:Age_AL, 0) .
+ratingAge(:Age_6,  6) .
+ratingAge(:Age_9,  9) .
+ratingAge(:Age_12, 12) .
+ratingAge(:Age_14, 14) .
+ratingAge(:Age_16, 16) .
+ratingAge(:Age_18, 18) .
+
+%check age of youngest 
+hasBirthYear(?u, ?y) :- triple(?u, :hasBirthYear, ?y) .
+age(?u, ?a)          :- hasBirthYear(?u, ?b), currentYear(?y), ?a = ?y - ?b .
+hasYounger(?g, ?u)   :- hasMember(?g, ?u), hasBirthYear(?u, ?b), hasMember(?g, ?v), hasBirthYear(?v, ?c), ?c > ?b .
+youngest(?g, ?u)     :- hasMember(?g, ?u), ~hasYounger(?g, ?u) .
+
+
 % violation predicates
 violation_filmIsLiteraryWork(?f)    :- film(?f), literaryWork(?f) .
 violation_mildAndSevere(?w)         :- mildWarning(?w), severeWarning(?w) .
@@ -195,4 +211,10 @@ violation_sequelCycle(?f)           :- comesAfter(?f, ?f) .
 @export groupPick :- csv{} .
 @export violation_sequelCycle :- csv{} .
 @export horrorComedy :- csv{} .
-
+@export shortFilm :- csv{} .
+@export europeanFilm :- csv{} .
+@export familyFriendlyFilm :- csv{} .
+@export languageBlocked :- csv{} .
+@export auteurFilm :- csv{} .
+@export adaptation :- csv{} .
+@export youngest :- csv{} .

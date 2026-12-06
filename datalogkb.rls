@@ -211,6 +211,7 @@ violation_likedAndDisliked(?u, ?f)  :- liked(?u, ?f), disliked(?u, ?f) .
 violation_twoReleaseYears(?f)       :- hasReleaseYear(?f, ?a), hasReleaseYear(?f, ?b), ?a != ?b .
 violation_followsSelf(?u)           :- follows(?u, ?u) .
 violation_sequelCycle(?f)           :- comesAfter(?f, ?f) .
+violation_sequelPredecessor(?f)     :- isSequelOf(?f, ?g), hasReleaseYear(?f, ?a), hasReleaseYear(?g, ?b), ?a < ?b .
 
 % export (run ./nmo datalogkb.rls -D results)
 @export horrorFilm :- csv{} .
@@ -234,3 +235,4 @@ violation_sequelCycle(?f)           :- comesAfter(?f, ?f) .
 @export debutOf :- csv{} .
 @export sameDirectorActor :- csv{} .
 @export suitableFor :- csv{} .
+@export partOfFranchise :- csv{} .

@@ -30,6 +30,9 @@ CQS = [
     ("trilogy", "CQ15 trilogies", "Trilogy"),
     ("adaptation", "CQ5  adaptations", "Adaptation"),
     ("adaptationUnknownSource", "CQ5+ adaptation, book not named", None),
+    ("directorialDebut", "CQ7  directorial debuts", None),
+    ("suitableFor", "CQ8  suitable for the user's age", None),
+    ("sameDirectorActor", "CQ18 actor with the same director twice", None),
     ("fictionFilm", "     fiction films (not a documentary)", "FictionFilm"),
     ("warningFreeFilm", "CQ10 no content warnings", "WarningFreeFilm"),
     ("familyFriendlyFilm", "CQ9  only mild warnings", "FamilyFriendlyFilm"),
@@ -40,6 +43,7 @@ CQS = [
     ("groupPick", "CQ27 films for the movie night", None),
     ("youngest", "CQ27 youngest group member", None),
     ("violation_sequelCycle", "CQ28 film that is its own sequel", None),
+    ("violation_sequelPredecessor", "CQ28 sequel released before its predecessor", None),
 ]
 
 # defined classes: OWL (HermiT) vs the Datalog KB, the coupling does not redefine these

@@ -32,6 +32,11 @@ partOfFranchise(?f, ?fr)    :- owl(?f, :partOfFranchise, ?fr) .
 hasPart(?fr, ?f)            :- owl(?fr, :hasPart, ?f) .
 comesAfter(?a, ?b)          :- owl(?a, :comesAfter, ?b) .
 basedOn(?f, ?b)             :- owl(?f, :basedOn, ?b) .
+hasAgeRating(?f, ?r)        :- owl(?f, :hasAgeRating, ?r) .
+hasReleaseYear(?f, ?y)      :- owl(?f, :hasReleaseYear, ?y) .
+directedBy(?f, ?d)          :- owl(?f, :directedBy, ?d) .
+actedIn(?a, ?f)             :- owl(?a, :actedIn, ?f) .
+isSequelOf(?a, ?b)          :- owl(?a, :isSequelOf, ?b) .
 
 % B. closed-world rules, copied from datalogkb.rls without changes
 
@@ -47,6 +52,14 @@ atLeast3Films(?fr) :- hasPart(?fr, ?a), hasPart(?fr, ?b), hasPart(?fr, ?c), film
 atLeast4Films(?fr) :- hasPart(?fr, ?a), hasPart(?fr, ?b), hasPart(?fr, ?c), hasPart(?fr, ?d), film(?a), film(?b), film(?c), film(?d), ?a != ?b, ?a != ?c, ?a != ?d, ?b != ?c, ?b != ?d, ?c != ?d .
 trilogy(?fr) :- franchise(?fr), atLeast3Films(?fr), ~atLeast4Films(?fr) .
 
+% CQ7: directorial debuts
+earlierFilmBy(?d, ?f)   :- directedBy(?f, ?d), directedBy(?g, ?d), hasReleaseYear(?f, ?a), hasReleaseYear(?g, ?b), ?b < ?a  .
+debutOf(?d, ?f)         :- directedBy(?f, ?d), hasReleaseYear(?f, ?y), ~earlierFilmBy(?d, ?f)   .
+directorialDebut(?f)    :- debutOf(?d, ?f)  .
+
+% CQ18: actor who worked with the same director on more than one film
+sameDirectorActor(?a, ?d) :- actedIn(?a, ?f), directedBy(?f, ?d), actedIn(?a, ?g), directedBy(?g, ?d), ?f != ?g, ?a != ?d .
+
 % CQ11, CQ22, CQ23, CQ26: recommendations
 speaksFilmLanguage(?u, ?f)  :- speaksLanguage(?u, ?l), hasOriginalLanguage(?f, ?l) .
 languageBlocked(?u, ?f)     :- user(?u), hasOriginalLanguage(?f, ?l), ~speaksFilmLanguage(?u, ?f) .
@@ -54,23 +67,37 @@ dislikedGenreFilm(?u, ?f)   :- dislikesGenre(?u, ?g), hasGenre(?f, ?g) .
 candidate(?u, ?f) :- mightLike(?u, ?f) .
 candidate(?u, ?f) :- likedByFollowee(?u, ?f) .
 candidate(?u, ?f) :- onWatchlist(?u, ?f) .
-recommend(?u, ?f) :- candidate(?u, ?f), ~watched(?u, ?f), ~languageBlocked(?u, ?f), ~dislikedGenreFilm(?u, ?f) .
+
+% CQ8: age
+currentYear(2026) .
+ratingAge(:Age_AL, 0) .
+ratingAge(:Age_6,  6) .
+ratingAge(:Age_9,  9) .
+ratingAge(:Age_12, 12) .
+ratingAge(:Age_14, 14) .
+ratingAge(:Age_16, 16) .
+ratingAge(:Age_18, 18) .
+age(?u, ?a)             :- hasBirthYear(?u, ?b), currentYear(?y), ?a = ?y - ?b .
+filmMinAge(?f, ?n)      :- hasAgeRating(?f, ?r), ratingAge(?r, ?n) .
+suitableFor(?u, ?f)     :- age(?u, ?a), filmMinAge(?f, ?b), ?a >= ?b .
+
+recommend(?u, ?f) :- candidate(?u, ?f), suitableFor(?u, ?f), ~watched(?u, ?f), ~languageBlocked(?u, ?f), ~dislikedGenreFilm(?u, ?f) .
 
 % CQ27: movie night
+hasYounger(?g, ?u)   :- hasMember(?g, ?u), hasBirthYear(?u, ?b), hasMember(?g, ?v), hasBirthYear(?v, ?c), ?c > ?b .
+youngest(?g, ?u)     :- hasMember(?g, ?u), ~hasYounger(?g, ?u) .
 memberObjects(?g, ?f)   :- hasMember(?g, ?u), film(?f), watched(?u, ?f) .
 memberObjects(?g, ?f)   :- hasMember(?g, ?u), film(?f), dislikedGenreFilm(?u, ?f) .
 memberObjects(?g, ?f)   :- hasMember(?g, ?u), film(?f), languageBlocked(?u, ?f) .
+memberObjects(?g, ?f)   :- youngest(?g, ?u), film(?f), ~suitableFor(?u, ?f) .
 groupPick(?g, ?f)       :- group(?g), film(?f), ~memberObjects(?g, ?f) .
 
-currentYear(2026) .
-age(?u, ?a)          :- hasBirthYear(?u, ?b), currentYear(?y), ?a = ?y - ?b .
-hasYounger(?g, ?u)   :- hasMember(?g, ?u), hasBirthYear(?u, ?b), hasMember(?g, ?v), hasBirthYear(?v, ?c), ?c > ?b .
-youngest(?g, ?u)     :- hasMember(?g, ?u), ~hasYounger(?g, ?u) .
-
-% CQ28: film that is its own sequel (OWL cannot find cycles)
+% CQ28: a film that is its own sequel, or a sequel released before its
+% predecessor (OWL cannot find cycles or compare years of two films)
 % the other violation_ rules are not needed here, HermiT already
 % gives an inconsistency for those (disjoint, functional, irreflexive)
-violation_sequelCycle(?f) :- comesAfter(?f, ?f) .
+violation_sequelCycle(?f)           :- comesAfter(?f, ?f) .
+violation_sequelPredecessor(?f)     :- isSequelOf(?f, ?g), hasReleaseYear(?f, ?a), hasReleaseYear(?g, ?b), ?a < ?b .
 
 % C. extra closed-world CQs that are not in datalogkb.rls
 

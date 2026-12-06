@@ -1,0 +1,89 @@
+% coupling: closed-world rules on top of the HermiT output (inferred.ttl)
+% A = read the facts, B = same rules as datalogkb.rls, C = extra CQs
+% run from this folder: ../nmo --print-facts idb -e none coupling.rls
+
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix :    <http://example.org/filmkb#> .
+
+@import owl :- rdf{resource="inferred.ttl"} .
+
+% A. read the facts from HermiT (stated + inferred)
+film(?x)                    :- owl(?x, rdf:type, :Film) .
+user(?x)                    :- owl(?x, rdf:type, :User) .
+group(?x)                   :- owl(?x, rdf:type, :Group) .
+franchise(?x)               :- owl(?x, rdf:type, :Franchise) .
+documentary(?x)             :- owl(?x, rdf:type, :Documentary) .
+mildWarning(?x)             :- owl(?x, rdf:type, :MildWarning) .
+adaptation(?x)              :- owl(?x, rdf:type, :Adaptation) .
+horrorFan(?x)               :- owl(?x, rdf:type, :HorrorFan) .
+watched(?u, ?f)             :- owl(?u, :watched, ?f) .
+mightLike(?u, ?f)           :- owl(?u, :mightLike, ?f) .
+likedByFollowee(?u, ?f)     :- owl(?u, :likedByFollowee, ?f) .
+onWatchlist(?u, ?f)         :- owl(?u, :onWatchlist, ?f) .
+speaksLanguage(?u, ?l)      :- owl(?u, :speaksLanguage, ?l) .
+dislikesGenre(?u, ?g)       :- owl(?u, :dislikesGenre, ?g) .
+hasBirthYear(?u, ?y)        :- owl(?u, :hasBirthYear, ?y) .
+hasMember(?g, ?u)           :- owl(?g, :hasMember, ?u) .
+hasGenre(?f, ?g)            :- owl(?f, :hasGenre, ?g) .
+hasContentWarning(?f, ?w)   :- owl(?f, :hasContentWarning, ?w) .
+hasOriginalLanguage(?f, ?l) :- owl(?f, :hasOriginalLanguage, ?l) .
+partOfFranchise(?f, ?fr)    :- owl(?f, :partOfFranchise, ?fr) .
+hasPart(?fr, ?f)            :- owl(?fr, :hasPart, ?f) .
+comesAfter(?a, ?b)          :- owl(?a, :comesAfter, ?b) .
+basedOn(?f, ?b)             :- owl(?f, :basedOn, ?b) .
+
+% B. closed-world rules, copied from datalogkb.rls without changes
+
+% CQ9, CQ10: warnings (a warning that is not in the data does not exist)
+fictionFilm(?f)         :- film(?f), ~documentary(?f) .
+hasSomeWarning(?f)      :- film(?f), hasContentWarning(?f, ?w) .
+warningFreeFilm(?f)     :- film(?f), ~hasSomeWarning(?f).
+hasNonMildWarning(?f)   :- hasContentWarning(?f, ?w), ~mildWarning(?w) .
+familyFriendlyFilm(?f)  :- film(?f), ~hasNonMildWarning(?f) .
+
+% CQ15: trilogies (exactly three films)
+atLeast3Films(?fr) :- hasPart(?fr, ?a), hasPart(?fr, ?b), hasPart(?fr, ?c), film(?a), film(?b), film(?c), ?a != ?b, ?a != ?c, ?b != ?c .
+atLeast4Films(?fr) :- hasPart(?fr, ?a), hasPart(?fr, ?b), hasPart(?fr, ?c), hasPart(?fr, ?d), film(?a), film(?b), film(?c), film(?d), ?a != ?b, ?a != ?c, ?a != ?d, ?b != ?c, ?b != ?d, ?c != ?d .
+trilogy(?fr) :- franchise(?fr), atLeast3Films(?fr), ~atLeast4Films(?fr) .
+
+% CQ11, CQ22, CQ23, CQ26: recommendations
+speaksFilmLanguage(?u, ?f)  :- speaksLanguage(?u, ?l), hasOriginalLanguage(?f, ?l) .
+languageBlocked(?u, ?f)     :- user(?u), hasOriginalLanguage(?f, ?l), ~speaksFilmLanguage(?u, ?f) .
+dislikedGenreFilm(?u, ?f)   :- dislikesGenre(?u, ?g), hasGenre(?f, ?g) .
+candidate(?u, ?f) :- mightLike(?u, ?f) .
+candidate(?u, ?f) :- likedByFollowee(?u, ?f) .
+candidate(?u, ?f) :- onWatchlist(?u, ?f) .
+recommend(?u, ?f) :- candidate(?u, ?f), ~watched(?u, ?f), ~languageBlocked(?u, ?f), ~dislikedGenreFilm(?u, ?f) .
+
+% CQ27: movie night
+memberObjects(?g, ?f)   :- hasMember(?g, ?u), film(?f), watched(?u, ?f) .
+memberObjects(?g, ?f)   :- hasMember(?g, ?u), film(?f), dislikedGenreFilm(?u, ?f) .
+memberObjects(?g, ?f)   :- hasMember(?g, ?u), film(?f), languageBlocked(?u, ?f) .
+groupPick(?g, ?f)       :- group(?g), film(?f), ~memberObjects(?g, ?f) .
+
+currentYear(2026) .
+age(?u, ?a)          :- hasBirthYear(?u, ?b), currentYear(?y), ?a = ?y - ?b .
+hasYounger(?g, ?u)   :- hasMember(?g, ?u), hasBirthYear(?u, ?b), hasMember(?g, ?v), hasBirthYear(?v, ?c), ?c > ?b .
+youngest(?g, ?u)     :- hasMember(?g, ?u), ~hasYounger(?g, ?u) .
+
+% CQ28: film that is its own sequel (OWL cannot find cycles)
+% the other violation_ rules are not needed here, HermiT already
+% gives an inconsistency for those (disjoint, functional, irreflexive)
+violation_sequelCycle(?f) :- comesAfter(?f, ?f) .
+
+% C. extra closed-world CQs that are not in datalogkb.rls
+
+% CQ25: next film in a franchise the user has started
+started(?u, ?fr)          :- watched(?u, ?f), partOfFranchise(?f, ?fr) .
+unwatchedIn(?u, ?f)       :- started(?u, ?fr), partOfFranchise(?f, ?fr), ~watched(?u, ?f) .
+earlierUnwatched(?u, ?f)  :- unwatchedIn(?u, ?f), comesAfter(?f, ?g), unwatchedIn(?u, ?g) .
+nextInFranchise(?u, ?f)   :- unwatchedIn(?u, ?f), ~earlierUnwatched(?u, ?f) .
+
+% CQ20: users who watched every film of a franchise
+missing(?u, ?fr)            :- user(?u), hasPart(?fr, ?f), ~watched(?u, ?f) .
+completedFranchise(?u, ?fr) :- user(?u), franchise(?fr), ~missing(?u, ?fr) .
+
+% CQ5: adaptations where we do not know the book (lost in the export)
+hasNamedSource(?f)          :- basedOn(?f, ?b) .
+adaptationUnknownSource(?f) :- adaptation(?f), ~hasNamedSource(?f) .

@@ -61,6 +61,15 @@ CLASSES = [
 ]
 
 
+# CQs that are answered by a property (OWL: the values HermiT exported)
+PROPERTIES = [
+    ("partOfFranchise", "CQ13 film belongs to franchise", "partOfFranchise"),
+    ("comesAfter", "CQ14 film comes after film (order)", "comesAfter"),
+    ("watched", "CQ21 watched (also via likes, reviews, favourites)", "watched"),
+    ("likedByFollowee", "CQ26 liked by someone the user follows", "likedByFollowee"),
+]
+
+
 def short_name(text):
     # <http://example.org/filmkb#David> -> David
     return re.sub(r"<http://example\.org/filmkb#(\w+)>", r"\1", text)
@@ -105,6 +114,30 @@ def read_owl_classes():
     return members
 
 
+def read_owl_properties():
+    # which pairs HermiT gives for each property, e.g. watched -> {"David,Alien", ...}
+    g = rdflib.Graph().parse(COUPLING_DIR / "inferred.ttl")
+    pairs = {}
+    for s, p, o in g:
+        if p == rdflib.RDF.type or not str(o).startswith(NS):
+            continue
+        prop = str(p).replace(NS, "")
+        if prop not in pairs:
+            pairs[prop] = set()
+        pairs[prop].add(str(s).replace(NS, "") + "," + str(o).replace(NS, ""))
+    return pairs
+
+
+def watchlist_family_friendly(watchlist, family_friendly):
+    # pairs (user, film) where the film is on the watchlist and family-friendly
+    result = set()
+    for pair in watchlist:
+        film = pair.split(",")[1]
+        if film in family_friendly:
+            result.add(pair)
+    return result
+
+
 def show(values):
     if len(values) == 0:
         return "(none)"
@@ -119,6 +152,7 @@ def in_datalog_kb(predicate, datalog_text):
 datalog, datalog_time = run_nemo("datalogkb.rls", MAIN_DIR)
 coupling, coupling_time = run_nemo("coupling.rls", COUPLING_DIR)
 owl = read_owl_classes()
+owl_props = read_owl_properties()
 datalog_text = (MAIN_DIR / "datalogkb.rls").read_text()
 
 print("Datalog KB :", datalog_time)
@@ -162,3 +196,26 @@ for predicate, label, owl_class in CQS:
         if c - d:
             print("   -> only Coupling:", show(c - d))
     print()
+
+print("=== Part 3: CQs answered by a property (OWL vs Datalog KB vs coupling) ===")
+print()
+for predicate, label, owl_prop in PROPERTIES:
+    o = owl_props.get(owl_prop, set())
+    d = datalog.get(predicate, set())
+    c = coupling.get(predicate, set())
+    if o == d == c:
+        same = "same"
+    else:
+        same = "DIFFERENT (only OWL: " + show(o - d) + " | only Datalog: " + show(d - o) + " | only coupling: " + show(c - d) + ")"
+    print(f"{label:52} OWL {len(o):3}  Datalog {len(d):3}  Coupling {len(c):3}   {same}")
+
+# CQ24: films on the watchlist that are family-friendly
+# (no separate rule, so we combine onWatchlist with familyFriendlyFilm here)
+print()
+owl_24 = watchlist_family_friendly(owl_props.get("onWatchlist", set()), owl.get("FamilyFriendlyFilm", set()))
+d_24 = watchlist_family_friendly(datalog.get("onWatchlist", set()), datalog.get("familyFriendlyFilm", set()))
+c_24 = watchlist_family_friendly(coupling.get("onWatchlist", set()), coupling.get("familyFriendlyFilm", set()))
+print("CQ24 family-friendly films on the watchlist   [onWatchlist + familyFriendlyFilm]")
+print("   OWL      :", show(owl_24))
+print("   Datalog  :", show(d_24))
+print("   Coupling :", show(c_24))

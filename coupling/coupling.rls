@@ -99,8 +99,6 @@ groupPick(?g, ?f)       :- group(?g), film(?f), ~memberObjects(?g, ?f) .
 violation_sequelCycle(?f)           :- comesAfter(?f, ?f) .
 violation_sequelPredecessor(?f)     :- isSequelOf(?f, ?g), hasReleaseYear(?f, ?a), hasReleaseYear(?g, ?b), ?a < ?b .
 
-% C. extra closed-world CQs that are not in datalogkb.rls
-
 % CQ25: next film in a franchise the user has started
 started(?u, ?fr)          :- watched(?u, ?f), partOfFranchise(?f, ?fr) .
 unwatchedIn(?u, ?f)       :- started(?u, ?fr), partOfFranchise(?f, ?fr), ~watched(?u, ?f) .
@@ -110,6 +108,8 @@ nextInFranchise(?u, ?f)   :- unwatchedIn(?u, ?f), ~earlierUnwatched(?u, ?f) .
 % CQ20: users who watched every film of a franchise
 missing(?u, ?fr)            :- user(?u), hasPart(?fr, ?f), ~watched(?u, ?f) .
 completedFranchise(?u, ?fr) :- user(?u), franchise(?fr), ~missing(?u, ?fr) .
+
+% C. extra closed-world CQs that are not in datalogkb.rls
 
 % CQ5: adaptations where we do not know the book (lost in the export)
 hasNamedSource(?f)          :- basedOn(?f, ?b) .

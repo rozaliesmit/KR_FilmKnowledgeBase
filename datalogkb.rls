@@ -204,6 +204,17 @@ memberObjects(?g, ?f)   :- hasMember(?g, ?u), film(?f), dislikedGenreFilm(?u, ?f
 memberObjects(?g, ?f)   :- hasMember(?g, ?u), film(?f), languageBlocked(?u, ?f) .
 memberObjects(?g, ?f)   :- youngest(?g, ?u), film(?f), ~suitableFor(?u, ?f) .
 groupPick(?g, ?f)       :- group(?g), film(?f), ~memberObjects(?g, ?f) .
+
+% CQ25: next film in a franchise the user has started
+started(?u, ?fr)          :- watched(?u, ?f), partOfFranchise(?f, ?fr) .
+unwatchedIn(?u, ?f)       :- started(?u, ?fr), partOfFranchise(?f, ?fr), ~watched(?u, ?f) .
+earlierUnwatched(?u, ?f)  :- unwatchedIn(?u, ?f), comesAfter(?f, ?g), unwatchedIn(?u, ?g) .
+nextInFranchise(?u, ?f)   :- unwatchedIn(?u, ?f), ~earlierUnwatched(?u, ?f) .
+
+% CQ20: users who watched every film of a franchise
+missing(?u, ?fr)            :- user(?u), hasPart(?fr, ?f), ~watched(?u, ?f) .
+completedFranchise(?u, ?fr) :- user(?u), franchise(?fr), ~missing(?u, ?fr) .
+
 % violation predicates
 violation_filmIsLiteraryWork(?f)    :- film(?f), literaryWork(?f) .
 violation_mildAndSevere(?w)         :- mildWarning(?w), severeWarning(?w) .
